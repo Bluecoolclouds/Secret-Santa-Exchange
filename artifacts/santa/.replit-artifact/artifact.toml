@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Тайный Санта"
+description = "Обмен подарками по бюджету и подарки без обязательств с доставкой в ПВЗ Ozon."
+version = "1.0.0"
+id = "artifacts/santa"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23650
+
+[services.development]
+run = "pnpm --filter @workspace/santa run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/santa", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/santa/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23650"
+BASE_PATH = "/"

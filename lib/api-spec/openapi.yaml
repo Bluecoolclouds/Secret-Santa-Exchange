@@ -24,6 +24,57 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /santa:
+    get:
+      operationId: getSanta
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SantaState" }
+  /profile:
+    put:
+      operationId: saveProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Result" }
+  /offers:
+    post:
+      operationId: makeOffer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Result" }
+  /actions:
+    post:
+      operationId: actOnOffer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Decision" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Result" }
 components:
   schemas:
     HealthStatus:
@@ -34,3 +85,73 @@ components:
       required:
         - status
 
+
+    Result:
+      type: object
+      required: [id]
+      properties:
+        id: {type: integer}
+    ProfileInput:
+      type: object
+      required: [nick, age, wishes, avoid, budget, exchange, gifts, phone, pickup]
+      properties:
+        nick: {type: string, minLength: 2, maxLength: 32}
+        age: {type: integer, minimum: 18, maximum: 120}
+        wishes: {type: string, minLength: 2, maxLength: 600}
+        avoid: {type: string, maxLength: 300}
+        budget: {type: integer, minimum: 100, maximum: 100000}
+        exchange: {type: boolean}
+        gifts: {type: boolean}
+        phone: {type: string, maxLength: 22}
+        pickup: {type: string, maxLength: 200}
+    Participant:
+      type: object
+      required: [id, nick, age, wishes, avoid, budget, exchange, gifts, demo, busy]
+      properties:
+        id: {type: integer}
+        nick: {type: string}
+        age: {type: integer}
+        wishes: {type: string}
+        avoid: {type: string}
+        budget: {type: integer}
+        exchange: {type: boolean}
+        gifts: {type: boolean}
+        demo: {type: boolean}
+        busy: {type: boolean}
+    OfferInput:
+      type: object
+      required: [mode]
+      properties:
+        mode: {type: string, enum: [exchange, random, gift]}
+        target: {type: integer}
+    Decision:
+      type: object
+      required: [id, action]
+      properties:
+        id: {type: integer}
+        action: {type: string, enum: [accept, cancel, share, sent, received]}
+    Offer:
+      type: object
+      required: [id, partner, outgoing, gift, status, budget, deadline, shared, sent, received, partnerSent, partnerReceived]
+      properties:
+        id: {type: integer}
+        partner: {$ref: '#/components/schemas/Participant'}
+        outgoing: {type: boolean}
+        gift: {type: boolean}
+        status: {type: string, enum: [pending, active, cancelled, completed]}
+        budget: {type: integer}
+        deadline: {type: string}
+        shared: {type: boolean}
+        phone: {type: string}
+        pickup: {type: string}
+        sent: {type: boolean}
+        received: {type: boolean}
+        partnerSent: {type: boolean}
+        partnerReceived: {type: boolean}
+    SantaState:
+      type: object
+      required: [people, offers]
+      properties:
+        people: {type: array, items: {$ref: '#/components/schemas/Participant'}}
+        offers: {type: array, items: {$ref: '#/components/schemas/Offer'}}
+        me: {$ref: '#/components/schemas/ProfileInput'}
